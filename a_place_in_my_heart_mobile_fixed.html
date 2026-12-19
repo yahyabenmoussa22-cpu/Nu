@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>I love you — ASCII Heart</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #050711; color: #f7dce8; font-family: system-ui, sans-serif;
+    overflow: hidden;
+  }
+  html, body { width:100%; height:100%; min-height:100%; }
+  body { display:block; overflow:hidden; }
+  main { position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; padding:0; }
+  canvas {
+    display:block; width:100vw; height:100vh; height:100dvh;
+    background:#050711; border-radius:0; box-shadow:none;
+  }
+  .controls { display:none !important; }
+  button {
+    color:#ffeaf2; background:#241222; border:1px solid #b94b7b;
+    border-radius:999px; padding:10px 18px; font-size:14px;
+  }
+  .hint { color:#bda5b2; font-size:12px; text-align:center; margin-top:8px; }
+
+  #nextPage {
+    display:none; position:fixed; z-index:4; left:50%; bottom:max(24px,env(safe-area-inset-bottom));
+    transform:translateX(-50%); margin:0; padding:12px 22px; cursor:pointer;
+    color:#fff0f7; background:linear-gradient(135deg,#6e285b,#a83d78);
+    border:1px solid #e99ac2; border-radius:999px; font-size:14px;
+    box-shadow:0 0 28px #e65b9b44; transition:transform .25s,box-shadow .25s;
+  }
+  #nextPage:hover { transform:translate(-50%,-2px); box-shadow:0 0 34px #e65b9b88; }
+  #secondPage {
+    display:none; position:fixed; inset:0; overflow:auto; z-index:5;
+    background:radial-gradient(ellipse at 50% 42%,#32152f 0%,#120d20 42%,#050711 78%);
+    color:#fff0f6; text-align:center; padding:clamp(24px,6vh,64px) 18px 40px;
+    font-family:Georgia,serif;
+  }
+  #secondPage { min-height:100vh; min-height:100dvh; }
+  #secondPage::before {
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(1px 1px at 12% 22%,#fff 99%,transparent),
+      radial-gradient(1.5px 1.5px at 78% 18%,#ffd5e9 99%,transparent),
+      radial-gradient(1px 1px at 88% 72%,#fff 99%,transparent),
+      radial-gradient(1px 1px at 24% 82%,#ffd5e9 99%,transparent),
+      radial-gradient(1px 1px at 54% 10%,#fff 99%,transparent);
+    background-size:230px 210px,290px 250px,190px 240px,260px 220px,310px 280px;
+    animation:starDrift 28s linear infinite;
+  }
+  @keyframes starDrift { to { transform:translate3d(-22px,18px,0); } }
+  .second-inner { position:relative; z-index:1; width:min(720px,100%); margin:auto; }
+  .eyebrow { color:#e6a8c7; letter-spacing:.24em; text-transform:uppercase; font:11px system-ui,sans-serif; }
+  .second-title { font-size:clamp(30px,7vw,54px); font-weight:400; line-height:1.12; margin:18px 0 12px; }
+  .second-subtitle { color:#d9b9cb; font:15px/1.8 system-ui,sans-serif; max-width:530px; margin:0 auto; }
+.alive-line { color:#ffd0e4; font:italic clamp(17px,4vw,22px)/1.5 Georgia,serif; margin:18px auto 0; text-shadow:0 0 18px #ff6ca8aa; letter-spacing:.02em; }
+  .heart-stage { height:260px; display:grid; place-items:center; margin:18px auto 8px; }
+  .glow-heart { width:clamp(130px,34vw,190px); filter:drop-shadow(0 0 18px #ff5a9c) drop-shadow(0 0 42px #c83f91aa); animation:heartBeat 2.1s ease-in-out infinite; }
+  @keyframes heartBeat { 0%,100%{transform:scale(1)} 12%{transform:scale(1.08)} 22%{transform:scale(1)} 34%{transform:scale(1.045)} 48%{transform:scale(1)} }
+  .orbit-words { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; max-width:560px; margin:0 auto 30px; }
+  .orbit-words span { border:1px solid #d979a455; background:#8c38651c; color:#f2c9dc; border-radius:999px; padding:7px 12px; font:12px system-ui,sans-serif; animation:wordGlow 3s ease-in-out infinite alternate; }
+  .orbit-words span:nth-child(2n){animation-delay:.8s}.orbit-words span:nth-child(3n){animation-delay:1.5s}
+  @keyframes wordGlow { to { box-shadow:0 0 16px #e75c9a33; border-color:#e88ab077; } }
+  .thankyou-card { margin:24px auto 0; max-width:620px; padding:clamp(22px,5vw,36px); border:1px solid #d88ab044; border-radius:22px; background:linear-gradient(145deg,#ffffff0b,#d64e8b0b); box-shadow:0 18px 70px #0005; }
+  .thankyou-card p { color:#f2dce8; font:clamp(15px,2.7vw,18px)/1.95 Georgia,serif; margin:0; }
+  .signature { color:#e8a5c6; font:italic 16px Georgia,serif; margin-top:20px; }
+  #revealMessage { margin-top:22px; border:1px solid #e59abd; border-radius:999px; padding:11px 20px; color:#fff0f7; background:#8c3564aa; cursor:pointer; font:13px system-ui,sans-serif; }
+  #hiddenNote { display:none; margin:22px auto 0; color:#f6cfe1; font:italic 17px/1.8 Georgia,serif; max-width:540px; animation:fadeUp .9s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  #backToHeart { margin:28px auto 0; display:block; border:0; background:transparent; color:#cba8bd; text-decoration:underline; cursor:pointer; font:12px system-ui,sans-serif; }
+  @media(max-width:520px){ .heart-stage{height:220px}.thankyou-card{border-radius:18px} }
+
+</style>
+</head>
+<body>
+<main>
+  <canvas id="screen" width="720" height="704" aria-label="Animated ASCII heart saying I love you"></canvas>
+</main>
+<button id="nextPage">Discover what comes next ✦</button>
+
+<section id="secondPage" aria-label="A place you hold in my heart">
+  <div class="second-inner">
+    <div class="eyebrow">A place made for you</div>
+    <h1 class="second-title">A Place You Hold<br>in My Heart</h1>
+    <p class="second-subtitle">Some people don't just enter your life...<br>they make it a more beautiful just by being there.</p>
+    <p class="alive-line">It's great to be alive with you.</p>
+    <div class="heart-stage" aria-hidden="true">
+      <svg class="glow-heart" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="heartPaint" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd0e4"/><stop offset=".48" stop-color="#f36aa7"/><stop offset="1" stop-color="#a52d78"/>
+          </linearGradient>
+          <radialGradient id="heartShine" cx=".32" cy=".22" r=".8">
+            <stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path d="M100 166 C82 149 15 103 15 55 C15 10 70 1 100 43 C130 1 185 10 185 55 C185 103 118 149 100 166Z" fill="url(#heartPaint)" stroke="#ffd2e5" stroke-opacity=".65" stroke-width="2"/>
+        <path d="M100 166 C82 149 15 103 15 55 C15 10 70 1 100 43 C130 1 185 10 185 55 C185 103 118 149 100 166Z" fill="url(#heartShine)"/>
+        <path d="M39 53 C42 27 66 22 82 37" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="orbit-words">
+      <span>Thank you</span><span>Your kindness</span><span>Your patience</span>
+      <span>Your presence</span><span>You matter</span><span>Just being you</span>
+    </div>
+    <div class="thankyou-card">
+      <p>I don't know if you realize how much your presence means to me. But I hope you know that having you in my life is something I never take for granted. Your existence, your kindness, and all the little things you do have a place in my heart that words can barely describe.</p>
+      <div class="signature">With more gratitude than I can put into words.</div>
+    </div>
+    <button id="revealMessage">There's one more thing...</button>
+    <div id="hiddenNote">Thank you for being part of my universe. Some gifts in life don't come wrapped. Sometimes, they come as people.</div>
+    <button id="backToHeart">← Back to the first heart</button>
+  </div>
+</section>
+
+<script>
+(() => {
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d');
+  const C=120, R=64, CW=6, CH=11, W=720, H=704, DUR=13, ORIGINAL_DUR=23.8;
+  const chars = " .,:;'`-~+=/|ox?*X#%&8@$HBMW";
+  const langs = ["T'estimo","Maite zaitut","Ek is lief vir jou","Seni seviyorum","Mahal kita","Ich liebe dich","Te amo","Je t'aime","Ti amo","Eg elska thig","Wo ai ni","Saranghae","Ana behebak","Ami tomake bhalobashi","Dooset daram","As tave myliu","Mi amas vin","Te dua","Eu te amo","Miluji te","Te iubesc","S'agapo","Aloha au ia oe","Mikvarkhar","Kocham cie","Es tevi milu","Jeg elsker deg","Ta gra agam duit","I love you","Ya tebya lyublyu"];
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+  const smoother=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)};
+  const heart=(x,y)=>Math.pow(x*x+y*y-1,3)-x*x*y*y*y <= 0;
+  const cells=[];
+  for(let r=0;r<R;r++) for(let c=0;c<C;c++){
+    const x=((c+.5)*CW-360)/246, y=-(((r+.5)*CH-392)/246);
+    const inside=heart(x,y);
+    const edge=Math.max(0,Math.min(1,(1-Math.abs(Math.pow(x*x+y*y-1,3)-x*x*y*y*y))*3));
+    cells.push({r,c,x,y,inside,noise:Math.random(),phase:rand(0,Math.PI*2),speed:rand(.8,3)});
+  }
+  const stars=Array.from({length:180},()=>({r:rand(0,R),c:rand(0,C),p:rand(0,7),s:rand(1,3)}));
+  const floatHearts=Array.from({length:22},()=>({x:rand(4,116),y:rand(42,60),start:rand(18.3,21.9),dur:rand(2.6,3.8),rise:rand(14,26),phase:rand(0,7),size:Math.random()<.5?0:1}));
+  let start=performance.now(), paused=false, pauseAt=0, raf;
+  const heartSmall=["  ♥  "," ♥♥♥ ","♥♥♥♥♥"," ♥♥♥ ","  ♥  "];
+  function draw(t) {
+    // Fit the original composition to the full device screen without stretching it.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vw = window.innerWidth, vh = window.innerHeight;
+    if (canvas.width !== Math.round(vw*dpr) || canvas.height !== Math.round(vh*dpr)) {
+      canvas.width = Math.round(vw*dpr); canvas.height = Math.round(vh*dpr);
+    }
+    const scale = Math.min(vw/W, vh/H);
+    const ox = (vw - W*scale)/2, oy = (vh - H*scale)/2;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#050711';ctx.fillRect(0,0,vw,vh);
+    ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+    t *= ORIGINAL_DUR / DUR;
+    const p=smooth((t-2.05)/4.25);
+    const beatT=(t%(60/72))/(60/72);
+    const pulse=t<6.6?0:Math.exp(-8*beatT)+.5*Math.exp(-8*((beatT-.27+1)%1));
+    const gain=1+.18*pulse;
+    const introAlpha=1-smooth((t-1.15)/.7);
+    const showIntro=t<2.9;
+    const reveal=smooth(t/.12);
+    const introText="I love\nyou";
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    if(showIntro){
+      ctx.font='bold 82px Arial,sans-serif';ctx.fillStyle=`rgba(255,215,235,${introAlpha*reveal})`;
+      ctx.shadowColor='#ff4c9b';ctx.shadowBlur=20;
+      const lines=introText.split('\n'); lines.forEach((s,i)=>ctx.fillText(s,360,285+i*100));
+      ctx.shadowBlur=0;
+      // Matrix-like falling columns
+      ctx.font='10px monospace';
+      for(let c=0;c<C;c+=2){
+        const head=(t*18+c*1.7)%80;
+        for(let k=0;k<13;k++){
+          const row=(head-k+80)%80;
+          const y=row*CH;
+          if(y>H)continue;
+          ctx.fillStyle=`rgba(${k===0?255:70},${k===0?230:210},${k===0?245:255},${(1-k/14)*.55*introAlpha})`;
+          ctx.fillText(chars[Math.floor((c*13+k*7+t*9)%chars.length)],c*CW,y);
+        }
+      }
+    }
+    // Particle stream moving toward the heart, represented by luminous glyphs
+    if(t>1 && t<7.1){
+      ctx.font='10px monospace';
+      for(let i=0;i<240;i++){
+        const a=i*2.399+t*1.7, rad=rand(0,1); // refreshed subtle particle field
+        const tx=360+Math.cos(a)*rad*210, ty=392+Math.sin(a)*rad*230;
+        ctx.fillStyle=`rgba(255,130,190,${.18*(1-smooth((t-6)/1.1))})`;
+        ctx.fillText(chars[(i+Math.floor(t*12))%chars.length],tx,ty);
+      }
+    }
+    // ASCII heart, shading, orbiting light, heartbeat and shimmer
+    if(t>2.05){
+      // Soft volumetric glow behind the heart.
+      const halo = ctx.createRadialGradient(360,390,24,360,390,285);
+      halo.addColorStop(0,'rgba(255,83,157,.22)');
+      halo.addColorStop(.48,'rgba(174,48,125,.10)');
+      halo.addColorStop(1,'rgba(30,10,35,0)');
+      ctx.fillStyle=halo;ctx.fillRect(55,70,610,620);
+      // A luminous orbiting point with a faint trail.
+      const orbitA=t*1.05;
+      const orbitX=360+Math.cos(orbitA)*205, orbitY=392+Math.sin(orbitA)*165;
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      for(let k=5;k>=0;k--){
+        const a=orbitA-k*.055;
+        const px=360+Math.cos(a)*205, py=392+Math.sin(a)*165;
+        ctx.beginPath();ctx.fillStyle=`rgba(255,160,207,${.025*(6-k)})`;
+        ctx.arc(px,py,2+k*.45,0,Math.PI*2);ctx.fill();
+      }
+      ctx.beginPath();ctx.fillStyle='rgba(255,225,240,.95)';
+      ctx.shadowColor='#ff5b9f';ctx.shadowBlur=24;
+      ctx.arc(orbitX,orbitY,3.8,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+      const wave=smooth((t-18.5)/.8);
+      const wavePos=((t-18.8)/1.6%1+1)%1;
+      ctx.save();
+      const zoom=1+.012*pulse;
+      ctx.translate(360,392);ctx.scale(zoom,zoom);ctx.translate(-360,-392);
+      for(const q of cells){
+        const {r,c,x,y,inside,noise,phase,speed}=q;
+        if(!inside)continue;
+        const threshold=(q.y+1)/2.26;
+        const fill=smoother((p*1.34-threshold)/.34);
+        if(fill<=.005)continue;
+        const light=.24+.36*Math.max(0,Math.cos(x*3+t*.42))+.28*Math.max(0,Math.sin(y*4-t*.3))+.10*Math.sin(phase+t*speed);
+        const edgeGlow=Math.exp(-Math.abs(1-Math.hypot(x,y))/.22)*.20;
+        let lum=clamp((light+edgeGlow)*fill*gain,0,1);
+        const waveGlow=Math.exp(-Math.pow((((x*.7-y*.7+1.6)/3.2)-(wavePos*1.5-.25))/.13,2))*wave*.24;
+        lum=clamp(lum+waveGlow);
+        const idx=Math.min(chars.length-1,Math.floor(lum*(chars.length-1)));
+        const ch=chars[idx];
+        const red=Math.floor(255), green=Math.floor(70+lum*150), blue=Math.floor(145+lum*100);
+        ctx.fillStyle=`rgba(${red},${green},${blue},${.35+lum*.65})`;
+        ctx.font='10px "DejaVu Sans Mono",monospace';
+        ctx.fillText(ch,c*CW+CW/2,r*CH+CH/2);
+      }
+      ctx.restore();
+      // Two translucent rings expand outward in time with the heartbeat.
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      for(let ring=0;ring<2;ring++){
+        const phase=((t*0.42+ring*.5)%1);
+        const radius=112+phase*125;
+        ctx.beginPath();ctx.ellipse(360,392,radius,radius*.79,0,0,Math.PI*2);
+        ctx.strokeStyle=`rgba(255,126,185,${(1-phase)*.17})`;
+        ctx.lineWidth=1.2;ctx.shadowColor='#ff5a9e';ctx.shadowBlur=10;ctx.stroke();
+      }
+      // Fine particles brighten and drift outward on each double beat.
+      for(let i=0;i<64;i++){
+        const a=i*2.399+t*.18;
+        const radius=142+((i*17)%67)+pulse*13;
+        const px=360+Math.cos(a)*radius, py=392+Math.sin(a)*radius*.78;
+        const alpha=.12+.2*pulse;
+        ctx.fillStyle=`rgba(255,190,220,${alpha})`;
+        ctx.fillRect(px,py,1.6,1.6);
+      }
+      ctx.restore();
+      // twinkling stars around the heart
+      if(t>2.6){
+        for(const s of stars){
+          const alpha=Math.pow(Math.max(0,Math.sin(t*s.s+s.p)),8)*.9;
+          if(alpha>.08){
+            ctx.fillStyle=`rgba(255,210,235,${alpha})`;
+            ctx.font='10px monospace';ctx.fillText('✦',s.c*CW,s.r*CH);
+          }
+        }
+      }
+      // Multilingual declarations around the heart, appearing one by one
+      if(t>7){
+        langs.forEach((word,i)=>{
+          const appear=7+i*.37;
+          if(t<appear)return;
+          const angle=i*2.4;
+          const rx=360+Math.cos(angle)*rand(145,205);
+          const ry=392+Math.sin(angle)*rand(105,185);
+          ctx.font='bold 12px monospace';
+          ctx.textAlign='center';
+          ctx.fillStyle=`rgba(255,${130+(i%4)*25},${190+(i%3)*20},${clamp((t-appear)*2,.0,.82)})`;
+          ctx.fillText(word,clamp(rx,60,660),clamp(ry,40,660));
+        });
+      }
+      // Main phrase appears inside the heart
+      if(t>9.4){
+        const a=smooth((t-9.4)/1.1);
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.shadowColor='#ff6da9';ctx.shadowBlur=22;
+        ctx.fillStyle=`rgba(255,235,245,${a})`;
+        ctx.font='bold 60px Arial,sans-serif';
+        ctx.fillText('I love',360,345);ctx.fillText('you',360,415);
+        ctx.shadowBlur=12;ctx.font='italic 20px Georgia,serif';
+        ctx.fillStyle=`rgba(255,205,225,${a})`;
+        ctx.fillText("it's great to be alive with you",360,492);
+        ctx.shadowBlur=0;
+      }
+      // Rising little hearts in the final seconds
+      if(t>18.3){
+        floatHearts.forEach(h=>{
+          const u=(t-h.start)/h.dur;if(u<=0||u>=1)return;
+          const x=(h.x+Math.sin(h.phase+u*5)*h.size*4)*CW;
+          const y=(h.y-h.rise*Math.pow(u,.85))*CH;
+          ctx.fillStyle=`rgba(255,120,185,${smooth(u/.15)*(1-smooth((u-.65)/.35))})`;
+          ctx.font='bold 15px monospace';ctx.fillText('♥',x,y);
+        });
+      }
+    }
+    // small timing indicator
+    ctx.textAlign='right';ctx.font='12px monospace';ctx.fillStyle='#ff719f';ctx.fillText(`t ${t.toFixed(2)}s`,700,24);
+  }
+  function frame(now){
+    const t=Math.min((now-start)/1000,DUR);
+    draw(t);
+    if (t >= 8.5) document.getElementById('nextPage').style.display = 'block';
+    raf=requestAnimationFrame(frame);
+  }
+  const nextPageButton = document.getElementById('nextPage');
+  const firstMain = document.querySelector('main');
+  const secondPage = document.getElementById('secondPage');
+  nextPageButton.addEventListener('click', () => {
+    cancelAnimationFrame(raf);
+    firstMain.style.display = 'none';
+    nextPageButton.style.display = 'none';
+    secondPage.style.display = 'block';
+    window.scrollTo(0,0);
+  });
+  document.getElementById('backToHeart').addEventListener('click', () => {
+    secondPage.style.display = 'none';
+    firstMain.style.display = 'block';
+    start=performance.now();
+    raf=requestAnimationFrame(frame);
+  });
+  document.getElementById('revealMessage').addEventListener('click', () => {
+    document.getElementById('hiddenNote').style.display = 'block';
+    document.getElementById('revealMessage').textContent = 'A little reminder, just for you ♥';
+  });
+
+  start=performance.now();raf=requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
